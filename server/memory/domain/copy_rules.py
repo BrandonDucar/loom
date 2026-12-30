@@ -259,6 +259,22 @@ def stored_conditions(text: str) -> tuple[dict[str, Any], bool]:
     return body, True
 
 
+def unevaluated(conditions: CopyRuleConditions) -> tuple[str, ...]:
+    """The conditions `conditions` states that this build names but does not evaluate,
+    in the order the conditions are declared. This build stores `evidence`,
+    `no_open_problem_reports` and `max_sensitivity` and reads them back, and neither
+    the candidate query nor `matches` applies them, so a rule that states one is
+    refused at evaluation rather than run on the conditions that remain."""
+    held = []
+    if conditions.evidence is not None:
+        held.append("evidence")
+    if conditions.no_open_problem_reports is not None:
+        held.append("no_open_problem_reports")
+    if conditions.max_sensitivity is not None:
+        held.append("max_sensitivity")
+    return tuple(held)
+
+
 def schedule_live(row: Mapping[str, Any]) -> bool:
     """Whether the stored rule `row` may run unattended: it holds a schedule its owner
     consented to at the revision the rule is at, and the rule is enabled and not
@@ -297,6 +313,8 @@ RUN_REASONS: dict[str, tuple[str, ...]] = {
         "usage_unavailable",
         # The stored conditions hold one this build does not know.
         "conditions_unreadable",
+        # The stored conditions hold one this build names but does not evaluate.
+        "conditions_unsupported",
     ),
     "failed": (
         # The owner's access could not be read.

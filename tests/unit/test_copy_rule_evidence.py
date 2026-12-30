@@ -23,6 +23,7 @@ from server.memory.domain.copy_rules import (
     canonical,
     matches,
     stored_conditions,
+    unevaluated,
 )
 
 NOW = datetime(2030, 1, 31, 12, 0, 0)
@@ -173,6 +174,22 @@ def test_the_harm_bound_is_not_taken_from_the_window() -> None:
     evidence = Evidence.model_validate({"min_reused_runs": 1, "within_days": 1, "max_harm_runs": 0})
     assert evidence.max_harm_runs == 0
     assert evidence.within_days == 1
+
+
+def test_unevaluated_names_the_conditions_this_build_does_not_apply() -> None:
+    """The conditions a rule states that no candidate query and no row check applies
+    are named, in declaration order, so an evaluation can refuse the rule for them;
+    a rule that states none of them names none."""
+    assert unevaluated(_rule()) == ()
+    assert unevaluated(_rule(evidence=_EVIDENCE)) == ("evidence",)
+    assert unevaluated(
+        _rule(
+            evidence=_EVIDENCE,
+            no_open_problem_reports=True,
+            max_sensitivity="low",
+        )
+    ) == ("evidence", "no_open_problem_reports", "max_sensitivity")
+    assert unevaluated(_rule(served_to={"readers": 2, "within_days": 30})) == ()
 
 
 def test_the_python_form_ignores_the_new_conditions() -> None:

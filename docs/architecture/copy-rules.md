@@ -48,6 +48,8 @@ An unknown condition is refused. The conditions are stored as JSON with only the
 
 A rule whose stored conditions this build cannot parse, such as one that a later build saved with a condition this build does not know, is listed with `readable: false` and its conditions as stored. This build treats it as selecting nothing: reading the conditions it does know would select more than the owner saved.
 
+`evidence`, `no_open_problem_reports` and `max_sensitivity` are named and stored by this build but not evaluated: no candidate query and no row check applies them. A preview or a run of a rule that states one is refused with `conditions_unsupported`, and a run with nobody present records that refusal, rather than select on the conditions that remain.
+
 ## Operations
 
 | Operation                 | Role   | Does                                                                                                                                                                                                                                                                                        |
